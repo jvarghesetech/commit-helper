@@ -1,14 +1,12 @@
 # Smart Git Commit Helper
 
-Analyzes your staged changes and suggests a conventional commit message. No API, no internet — fully local and rule-based.
+Analyzes staged git changes and generates conventional commit messages. Detects type, scope, breaking changes, WIP markers, and ticket numbers — all locally, no API needed.
 
 ## Setup
 
 ```bash
 pip install -r requirements.txt
-
-# Install as a global command
-pip install .
+pip install .   # global command
 ```
 
 ## Usage
@@ -19,60 +17,63 @@ git add myfile.py
 commithelp
 ```
 
-The tool will:
-1. Show a diff summary (files changed, lines added/removed)
-2. Detect the commit type automatically
-3. Suggest a scope from the directory or branch name
-4. Detect breaking changes from the diff
-5. Auto-detect ticket numbers from the branch (e.g. `feature/JIRA-123` → `Refs: JIRA-123`)
-6. Let you use, edit, or override the message
-
-### View all commit types
+### Flags
 ```bash
-commithelp types
+commithelp --dry-run              # preview without committing
+commithelp --yes                  # skip prompt, commit immediately
+commithelp --amend                # amend the last commit
+commithelp --preview              # show colored diff before committing
+commithelp --type fix             # override detected type
+commithelp --scope auth           # override detected scope
 ```
 
-### View commit history
+### Subcommands
+
 ```bash
-commithelp history
+commithelp types          # list all conventional commit types
+commithelp history        # view last 15 commits made with this tool
+commithelp stats          # commit frequency, type breakdown, busiest day
+commithelp lint           # lint the last commit message (scored 0-100)
+commithelp lint "feat: add thing"  # lint a specific message
+commithelp undo           # undo last commit, keep changes staged
+commithelp stash          # stash with an auto-generated message
+commithelp config         # show config
+commithelp config emoji false     # toggle emojis off
 ```
-Shows the last 10 messages you committed with this tool.
 
-### Configure settings
-```bash
-commithelp config emoji true       # toggle emojis on/off
-commithelp config breaking_prompt true
-commithelp config              # show current config
-```
+## What it detects automatically
 
-## Commit Types Detected
+| Signal | Action |
+|--------|--------|
+| test_ files, tests/ folder | → `test` type |
+| README, .md files | → `docs` type |
+| Dockerfile, .yml, .github/ | → `ci` type |
+| requirements.txt, package.json | → `build` type |
+| cache/memo/batch patterns in diff | → `perf` type |
+| bug/fix/error keywords in diff | → `fix` type |
+| BREAKING CHANGE in diff | → adds `!` to header |
+| TODO/FIXME/HACK in diff | → WIP warning |
+| feature/JIRA-123 branch | → `Refs: JIRA-123` footer |
+| feature/auth-login branch | → `auth` scope |
+| Multiple type signals | → split commit warning |
+| Subject > 72 chars | → length warning |
 
-| Type | Emoji | Detected when |
-|------|-------|--------------|
-| `feat` | ✨ | New files added |
-| `fix` | 🐛 | Single file modified |
-| `docs` | 📝 | README, .md, .rst files |
-| `style` | 💄 | CSS, SCSS, HTML, templates |
-| `refactor` | ♻️ | Migrations, schema, SQL |
-| `test` | ✅ | test_ files, tests/ folder |
-| `build` | 📦 | requirements, package.json, pyproject.toml |
-| `ci` | 👷 | .github/, Dockerfile, .yml config |
-
-## Conventional Commit Format
+## Commit Format
 
 ```
 type(scope)!: subject
 
 body
 
-footer
+Refs: TICKET-123
 ```
 
-The `!` is added automatically when breaking changes are detected.
+## Interactive Options
 
-## Options During Prompt
-
-- **[1]** Use the suggested message as-is
-- **[2]** Open in `$EDITOR` to edit before committing
-- **[3]** Pick a different commit type from the list
-- **[4]** Cancel
+| Key | Action |
+|-----|--------|
+| 1 | Use suggested message |
+| 2 | Edit in $EDITOR |
+| 3 | Pick a different type |
+| 4 | Copy to clipboard |
+| 5 | Cancel |
