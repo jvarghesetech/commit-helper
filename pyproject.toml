@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.backends.legacy:build"
+
+[project]
+name = "commit-helper"
+version = "1.0.0"
+requires-python = ">=3.10"
+dependencies = ["rich"]
+
+[project.scripts]
+commithelp = "main:main"
